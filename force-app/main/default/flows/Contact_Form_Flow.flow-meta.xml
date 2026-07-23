@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>49.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Setting fields of the reservation.</description>
+        <name>Add_data_to_reservation</name>
+        <label>Add data to reservation</label>
+        <locationX>176</locationX>
+        <locationY>301</locationY>
+        <assignmentItems>
+            <assignToReference>reservation.B25__Contact__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>contextRecordId</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <interviewLabel>Contact Form Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Contact Form Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>FREE_FORM_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Add_data_to_reservation</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>This contains the record Id of the record page on which the standalone reservation form is added.</description>
+        <name>contextRecordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>The reservation being populated.</description>
+        <name>reservation</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <objectType>B25__Reservation__c</objectType>
+    </variables>
+</Flow>

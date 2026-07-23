@@ -1,0 +1,21 @@
+<template>
+    <lightning-card title="Create Reservations" icon-name="utility:brush" >
+        <div class="slds-grid slds-gutters">
+            <div class="slds-col"></div>
+            <div class="slds-col">
+                <span>
+                    <div >
+                        <lightning-input class="slds-p-horizontal_xx-large" type="date" label="Start Date" value={selectedDate} onchange={handleDateChange}></lightning-input>
+                        <lightning-input class="slds-p-horizontal_xx-large" type="number" label="Additional Days" value={selectedInteger} onchange={handleIntegerChange}></lightning-input>
+                        <div class="slds-m-top_medium slds-m-top_medium slds-align_absolute-center">
+                            <lightning-button class="slds-p-horizontal_small" variant="brand" label="Create Reservations" onclick={handleButtonClick}></lightning-button>
+                            <lightning-button class="slds-p-horizontal_small" variant="brand-outline" label="Delete Reservations" onclick={handleDeleteClick}></lightning-button>
+                        </div>
+                    </div>
+                </span>
+            </div>
+            <div class="slds-col"></div>
+        </div>
+        <p slot="footer"><a href="https://presales.gomeddo.com/apc/" target="_blank">GoMeddo Solution Central</a></p>
+    </lightning-card>
+</template>

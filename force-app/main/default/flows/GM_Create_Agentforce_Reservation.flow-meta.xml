@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>override_staff_id</name>
+        <label>Set Staff Id to Found Record Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>agentforceStaffId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_matching_staff.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Definite_Status</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>If a B25__Reservation_Type__c was found, then override the agentforceReservationTypeId with the matching B25__Reservation_Type__c.</description>
+        <name>OverwriteAgentforceRestypeId</name>
+        <label>Set Reservation Type Id to Found Record Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>agentforceReservationTypeId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>GetReservationTypeIdFromName.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>isAFStaffAnId</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>remove_staff_from_ids</name>
+        <label>Blank Out Staff Key</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>agentforceStaffId</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Definite_Status</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>If a B25__Resource__c was found, then override the agentforceResourceId with the matching B25__Resource__c.</description>
+        <name>Resource_Id_Found_for_Name</name>
+        <label>Set Resource Id to Found Record Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>agentforceResourceId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Resource_Id_From_Name.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>IsReservationTypeAnId</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Set a confirmation status to pass through to Einstein Agentforce.</description>
+        <name>Set_output_to_done</name>
+        <label>Set output to done</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Output</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Done</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Validates whether the B25__Resource__c Id retrieved from Agentforce is a valid Salesforce Id.</description>
+        <name>Is_Resource_Val_an_ID</name>
+        <label>Is Supplied Resource an Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_output_to_done</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Resource_Val_is_not_ID</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsResourceValueAnId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Resource_Id_From_Name</targetReference>
+            </connector>
+            <label>Supplied Resource is not an Id</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Validates whether the B25__Staff__c Id retrieved from Agentforce is a valid Salesforce Id.</description>
+        <name>isAFStaffAnId</name>
+        <label>Is Supplied Staff an Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_output_to_done</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>NoStaff</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>isStaffAnId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_matching_staff</targetReference>
+            </connector>
+            <label>No</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Validates whether the B25__Reservation_Type__c Id retrieved from Agentforce is a valid Salesforce Id.</description>
+        <name>IsReservationTypeAnId</name>
+        <label>Is Supplied Reservation Type an Id</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>isAFStaffAnId</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Yes</defaultConnectorLabel>
+        <rules>
+            <name>No</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsResTypeanId</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>GetReservationTypeIdFromName</targetReference>
+            </connector>
+            <label>No</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>If a B25__Staff__c was found, then override the agentforceStaffId with the matching B25__Staff__c.</description>
+        <name>staff_found</name>
+        <label>Was a Staff Found For the Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>override_staff_id</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>NoStaffFound</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_matching_staff</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>remove_staff_from_ids</targetReference>
+            </connector>
+            <label>No</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Verify whether a record was successfully found based on B25__Resource__r.Name.</description>
+        <name>Was_Resource_Id_Found_For_Name</name>
+        <label>Was a Resource Found For the Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>IsReservationTypeAnId</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Resource_Id_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Resource_Id_From_Name.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Resource_Id_Found_for_Name</targetReference>
+            </connector>
+            <label>Resource Id Found</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <description>Formula to assess the B25__Resource__c Id provided by Agentforce. Evaluates to true if the B25__Resource__c Id is in the valid form of a Salesforce ID.</description>
+        <name>IsResourceValueAnId</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    OR(
+        LEN({!agentforceResourceId}) = 15,
+        LEN({!agentforceResourceId}) = 18
+    ),
+    REGEX({!agentforceResourceId}, &quot;^[a-zA-Z0-9]+$&quot;)
+)</expression>
+    </formulas>
+    <formulas>
+        <name>IsResTypeanId</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    OR(
+        LEN({!agentforceReservationTypeId}) = 15,
+        LEN({!agentforceReservationTypeId}) = 18
+    ),
+    REGEX({!agentforceReservationTypeId}, &quot;^[a-zA-Z0-9]+$&quot;)
+)</expression>
+    </formulas>
+    <formulas>
+        <name>isStaffAnId</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    OR(
+        LEN({!agentforceStaffId}) = 15,
+        LEN({!agentforceStaffId}) = 18
+    ),
+    REGEX({!agentforceStaffId}, &quot;^[a-zA-Z0-9]+$&quot;)
+)</expression>
+    </formulas>
+    <interviewLabel>GM - Create Agentforce Reservation {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>GM - Create Agentforce Reservation</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Definite_Status</name>
+        <label>Get Definite Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_GoMeddo_Account</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Definite</stringValue>
+            </value>
+        </filters>
+        <object>B25__Reservation_Status__c</object>
+        <outputAssignments>
+            <assignToReference>definiteReservationStatus</assignToReference>
+            <field>Id</field>
+        </outputAssignments>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_GoMeddo_Account</name>
+        <label>Get GoMeddo Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_output_to_done</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>GoMeddo</stringValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <outputAssignments>
+            <assignToReference>goMeddoAccountId</assignToReference>
+            <field>Id</field>
+        </outputAssignments>
+    </recordLookups>
+    <recordLookups>
+        <description>If the Id decision didn&apos;t confirm the staff value as an Id, attempt to query a matching Staff Id based on B25__Staff__r.Name.</description>
+        <name>Get_matching_staff</name>
+        <label>Get Staff Id From Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>staff_found</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>agentforceStaffId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>B25__Staff__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>If the Id decision didn&apos;t confirm the resource value as an Id, attempt to query a matching B25__Resource__c based on B25__Resource__r.Name.</description>
+        <name>Get_Resource_Id_From_Name</name>
+        <label>Get Resource Id From Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Was_Resource_Id_Found_For_Name</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>agentforceResourceId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>B25__Resource__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>If the Id decision didn&apos;t confirm the reservation type value as an Id, attempt to query a matching Reservation Type based on B25__Reservation_Type__r.Name.</description>
+        <name>GetReservationTypeIdFromName</name>
+        <label>Get Reservation Type Id From Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>OverwriteAgentforceRestypeId</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>agentforceReservationTypeId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>B25__Reservation_Type__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Is_Resource_Val_an_ID</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+    <textTemplates>
+        <description>Text template in the pattern of a JSON string, intended to be passed through to Apex for B25__Reservation__c creation.</description>
+        <name>SerializedReservation</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>{
+&quot;B25__Resource__c&quot;:&quot;{!agentforceResourceId}&quot;,
+&quot;B25__Reservation_Type__c&quot;:&quot;{!agentforceReservationTypeId}&quot;,
+&quot;B25__Start__c&quot;:&quot;{!agentforceStart}&quot;,
+&quot;B25__End__c&quot;:&quot;{!agentforceEnd}&quot;,
+&quot;B25__Staff__c&quot;:&quot;{!agentforceStaffId}&quot;,
+&quot;B25__Status__c&quot; : &quot;{!definiteReservationStatus}&quot;,
+&quot;B25__Title__c&quot; : &quot;Booked by Agentforce&quot;,
+&quot;B25__Account__c&quot; : &quot;{!goMeddoAccountId}&quot;
+}</text>
+    </textTemplates>
+    <variables>
+        <description>Retrieved from Agentforce. Text representation of the end DateTime of the B25__Reservation__c to create.</description>
+        <name>agentforceEnd</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Retrieved from Agentforce. Text representation of the B25__Reservation_Type__c to apply to the draft B25__Reservation__c.</description>
+        <name>agentforceReservationTypeId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Retrieved from Agentforce. Text representation of the related B25__Resource__c Id that should apply to the draft B25__Reservation__c.</description>
+        <name>agentforceResourceId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Retrieved from Agentforce. Text representation of the related B25__Staff__c Id that should apply to the draft B25__Reservation__c.</description>
+        <name>agentforceStaffId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Retrieved from Agentforce. Text representation of the start DateTime of the B25__Reservation__c to create.</description>
+        <name>agentforceStart</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>definiteReservationStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>goMeddoAccountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>To be sent back to Agentforce after the Flow finishes. Contains a confirmation status to be used by Agentforce.</description>
+        <name>Output</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
